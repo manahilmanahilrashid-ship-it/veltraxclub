@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>VELTRAX — Mobile Arena</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#050505;color:#fff;display:flex;justify-content:center;align-items:center;height:100dvh;overflow:hidden;touch-action:none}
+.phone-frame{position:relative;width:100%;max-width:430px;height:100dvh;background:radial-gradient(circle at 50% 30%,#241b05 0%,#070707 75%);border-left:1px solid #2b2208;border-right:1px solid #2b2208;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(10,9,4,.92);border-bottom:1.5px solid #3a2e0a;z-index:15}
+.brand{font-weight:900;letter-spacing:3px;color:#f5c518;font-size:19px}
+.stats{display:flex;align-items:center;gap:6px}
+.pill{background:#161307;border:1px solid #f5c518;padding:4px 9px;border-radius:16px;font-size:12px;font-weight:800}
+.pill.tm{border-color:#ff3333;color:#ff7070}
+.menu-btn{position:relative;background:#1a1506;border:1.5px solid #f5c518;color:#f5c518;width:36px;height:34px;border-radius:8px;font-size:18px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.v-badge{position:absolute;top:-6px;right:-6px;background:#ff2a2a;color:#fff;font-size:10px;font-weight:900;width:17px;height:17px;border-radius:50%;display:none;align-items:center;justify-content:center}
+canvas{flex:1;width:100%;height:100%;display:block}
+#drawer{position:absolute;top:0;right:-100%;width:82%;max-width:300px;height:100%;background:linear-gradient(180deg,#141005 0%,#080808 100%);border-left:2px solid #f5c518;z-index:40;padding:16px;display:flex;flex-direction:column;justify-content:space-between;transition:right .25s ease;box-shadow:-10px 0 35px rgba(0,0,0,.9)}
+#drawer.open{right:0}
+.d-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2e2408;padding-bottom:10px;margin-bottom:12px}
+.d-title{color:#f5c518;font-size:14px;font-weight:900;letter-spacing:1px}
+.close-btn{background:#222;color:#fff;border:1px solid #555;border-radius:6px;padding:4px 10px;font-size:13px;font-weight:900;cursor:pointer}
+.vlist{flex:1;display:flex;flex-direction:column;gap:9px;overflow-y:auto}
+.vcard{background:#241c06;border:1.5px solid #755b10;border-radius:10px;padding:10px;cursor:pointer}
+.vcard.sel{border:2px solid #f5c518;box-shadow:0 0 12px rgba(245,197,24,.4)}
+.vrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.vtag{background:#f5c518;color:#000;font-size:9px;font-weight:900;padding:2px 6px;border-radius:4px}
+.vcard:not(.sel) .vtag{background:#222;color:#f5c518}
+.sbtn{background:linear-gradient(135deg,#f5c518 0%,#c99706 100%);color:#000;border:none;padding:13px;font-size:12px;font-weight:900;border-radius:9px;cursor:pointer;width:100%;margin-top:8px}
+.sbtn:disabled{background:#1e1e1e;color:#555;cursor:not-allowed}
+#ov{position:absolute;inset:58px 0 0 0;background:rgba(5,4,1,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:25}
+h2{font-size:25px;margin-bottom:8px}
+h2 span{color:#f5c518}
+p{color:#ccc;font-size:13.5px;margin-bottom:18px;line-height:1.5;max-width:290px}
+.pbtn{background:linear-gradient(135deg,#f5c518 0%,#c99706 100%);color:#000;border:none;padding:14px 28px;font-size:15px;font-weight:900;border-radius:10px;cursor:pointer;box-shadow:0 4px 18px rgba(245,197,24,.35)}
+.pbtn:disabled{background:#2a2a2a;color:#666;cursor:not-allowed;box-shadow:none}
+.sec-btn{background:#1f1f1f;color:#f5c518;border:1.5px solid #f5c518;padding:11px 20px;font-size:12px;font-weight:900;border-radius:9px;cursor:pointer;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="phone-frame">
+  <div class="topbar">
+    <div class="brand">VELTRAX</div>
+    <div class="stats">
+      <div class="pill tm">⏱ <span id="tm">15</span>s</div>
+      <div class="pill">🧥 <span id="sc">0</span>/15</div>
+      <button class="menu-btn" onclick="toggleMenu()" aria-label="Vouchers Menu">☰<span class="v-badge" id="vbadge">0</span></button>
+    </div>
+  </div>
+  <canvas id="cv"></canvas>
+  <div id="ov">
+    <h2 id="ot">VELTRAX <span>15s CHALLENGE</span></h2>
+    <p id="od">Catch <b>15 White Hoodies</b> in <b>15 seconds</b> & dodge the red bombs to unlock a <b>5% OFF Golden Voucher</b>!</p>
+    <button class="pbtn" id="sb" onclick="start()">START GAME</button>
+    <button class="sec-btn" id="ov-vbtn" onclick="toggleMenu()" style="display:none">VIEW GOLDEN VOUCHERS (☰)</button>
+  </div>
+  <div id="drawer">
+    <div>
+      <div class="d-head">
+        <div class="d-title">🎫 VOUCHERS (MAX 3)</div>
+        <button class="close-btn" onclick="toggleMenu()">✕</button>
+      </div>
+      <div class="vlist" id="vl"><div style="color:#777;font-size:12px;text-align:center;margin-top:40px">Catch 15 hoodies in 15s to unlock your 5% OFF voucher!</div></div>
+    </div>
+    <div>
+      <div style="font-size:10px;color:#999;text-align:center;margin-bottom:5px">Tap voucher to select → Code copies automatically</div>
+      <button class="sbtn" id="stb" onclick="goStore()" disabled>OPEN VELTRAX STORE →</button>
+    </div>
+  </div>
+</div>
+<script>
+const URL="https://take.app"+"/veltrax",CODES=["VELTRAX51","VELTRAX52","VELTRAX53"];
+let vch=[],sel=0,sc=0,tLeft=15,tmr=null,raf=null,run=false,itms=[],sparks=[],bkt={x:140,y:500,w:72,h:34},ac=null;
+const cv=document.getElementById("cv"),cx=cv.getContext("2d"),ov=document.getElementById("ov"),vl=document.getElementById("vl"),stb=document.getElementById("stb"),sb=document.getElementById("sb"),tmEl=document.getElementById("tm"),drawer=document.getElementById("drawer"),vbadge=document.getElementById("vbadge"),ovVbtn=document.getElementById("ov-vbtn");
+
+function resize(){
+  const r=cv.getBoundingClientRect();
+  cv.width=r.width;cv.height=r.height;
+  bkt.y=cv.height-58;
+  bkt.x=Math.min(Math.max(6,bkt.x),cv.width-bkt.w-6);
+}
+window.addEventListener("resize",resize);resize();
+
+function toggleMenu(){drawer.classList.toggle("open");}
+
+function kidVoice(txt,vol=1){
+  try{
+    if(!("speechSynthesis"in window))return;
+    window.speechSynthesis.cancel();
+    let u=new SpeechSynthesisUtterance(txt);
+    let vs=window.speechSynthesis.getVoices();
+    let fv=vs.find(v=>/zira|female|girl|aria|jenny|samantha|google uk english female/i.test(v.name));
+    if(fv)u.voice=fv;
+    u.volume=vol;u.rate=1.12;u.pitch=1.95;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function fireworkBoom(){
+  try{
+    if(!ac)return;
+    for(let b=0;b<4;b++){
+      let t=ac.currentTime+b*0.28;
+      let buf=ac.createBuffer(1,ac.sampleRate*0.25,ac.sampleRate),data=buf.getChannelData(0);
+      for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*0.06));
+      let src=ac.createBufferSource(),g=ac.createGain();
+      src.buffer=buf;g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.24);
+      src.connect(g);g.connect(ac.destination);src.start(t);
+    }
+  }catch(e){}
+}
+
+function spawnFireworks(){
+  const cols=["#f5c518","#ff2a2a","#00ffcc","#ffffff","#ff66ff"];
+  for(let k=0;k<5;k++){
+    let fx=50+Math.random()*(cv.width-100),fy=80+Math.random()*(cv.height*0.45);
+    let col=cols[k%cols.length];
+    for(let p=0;p<24;p++){
+      let ang=(Math.PI*2/24)*p,spd=2+Math.random()*4.5;
+      sparks.push({x:fx,y:fy,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,life:1,c:col});
+    }
+  }
+}
+
+function sfx(tp){
+  try{
+    if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==="suspended")ac.resume();
+    if(tp==="catch"){
+      let o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.setValueAtTime(780,ac.currentTime);o.frequency.exponentialRampToValueAtTime(1500,ac.currentTime+.12);g.gain.setValueAtTime(1,ac.currentTime);g.gain.exponentialRampToValueAtTime(.01,ac.currentTime+.14);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.14);
+    }else if(tp==="win"){
+      kidVoice("Yaaaaay! You win!",1);fireworkBoom();
+    }else{
+      kidVoice("You lose!",1);
+      let o=ac.createOscillator(),g=ac.createGain();o.type="sawtooth";o.frequency.setValueAtTime(280,ac.currentTime);o.frequency.linearRampToValueAtTime(60,ac.currentTime+.65);g.gain.setValueAtTime(1,ac.currentTime);g.gain.exponentialRampToValueAtTime(.01,ac.currentTime+.68);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.7);
+    }
+  }catch(e){}
+}
+
+function start(){
+  if(vch.length>=3||run)return;
+  resize();
+  if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  if(ac&&ac.state==="suspended")ac.resume();
+  kidVoice("Go!",0.15);
+  cancelAnimationFrame(raf);clearInterval(tmr);
+  sc=0;tLeft=15;itms=[];sparks=[];document.getElementById("sc").innerText="0";tmEl.innerText="15";run=true;ov.style.display="none";drawer.classList.remove("open");
+  tmr=setInterval(()=>{if(!run)return;tLeft--;tmEl.innerText=tLeft;if(tLeft<=0)end(false,"TIME'S UP!");},1000);
+  raf=requestAnimationFrame(loop);
+}
+
+function mv(x){const r=cv.getBoundingClientRect();bkt.x=Math.max(6,Math.min(cv.width-bkt.w-6,(x-r.left)-bkt.w/2));}
+cv.addEventListener("mousemove",e=>mv(e.clientX));
+cv.addEventListener("touchmove",e=>{e.preventDefault();mv(e.touches[0].clientX);},{passive:false});
+cv.addEventListener("touchstart",e=>{mv(e.touches[0].clientX);},{passive:true});
+
+function drawH(x,y){
+  // 28x28 equal footprint
+  cx.save();cx.fillStyle="#fff";cx.strokeStyle="#ccc";cx.lineWidth=1;
+  cx.beginPath();cx.roundRect(x-9,y-6,18,16,3);cx.fill();cx.stroke();
+  cx.beginPath();cx.roundRect(x-14,y-5,5,12,2);cx.fill();cx.stroke();
+  cx.beginPath();cx.roundRect(x+9,y-5,5,12,2);cx.fill();cx.stroke();
+  cx.beginPath();cx.arc(x,y-7,6,Math.PI,0);cx.fill();
+  cx.fillStyle="#111";cx.font="900 4px Arial";cx.textAlign="center";cx.fillText("VELTRAX",x,y+4);cx.restore();
+}
+function drawB(x,y){
+  // Exact 28x28 equal footprint (radius 13 + fuse)
+  cx.save();cx.shadowColor="#ff1a1a";cx.shadowBlur=10;
+  cx.fillStyle="#ff1a1a";cx.beginPath();cx.arc(x,y+1,12,0,Math.PI*2);cx.fill();
+  cx.strokeStyle="#f5c518";cx.lineWidth=2;cx.beginPath();cx.moveTo(x+4,y-9);cx.lineTo(x+9,y-14);cx.stroke();cx.restore();
+}
+
+function drawV(){
+  stb.disabled=vch.length===0;vl.innerHTML="";
+  vbadge.style.display=vch.length>0?"flex":"none";
+  vbadge.innerText=vch.length;
+  ovVbtn.style.display=vch.length>0?"inline-block":"none";
+  vch.forEach((c,i)=>{
+    let d=document.createElement("div");d.className="vcard"+(i===sel?" sel":"");
+    d.onclick=()=>{sel=i;drawV();};
+    d.innerHTML=`<div class="vrow"><b style="color:#f5c518;font-size:12px">5% OFF VOUCHER #${i+1}</b><span class="vtag">${i===sel?"SELECTED":"SELECT"}</span></div><div style="font-size:12px;font-weight:700">CODE: ${c}</div>`;
+    vl.appendChild(d);
+  });
+}
+
+function goStore(){if(!vch.length)return;if(navigator.clipboard)navigator.clipboard.writeText(vch[sel]).catch(()=>{});window.open(URL,"_blank");}
+
+function drawCelebration(){
+  if(sparks.length===0)return;
+  cx.clearRect(0,0,cv.width,cv.height);
+  for(let i=sparks.length-1;i>=0;i--){
+    let p=sparks[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.08;p.life-=0.02;
+    if(p.life<=0){sparks.splice(i,1);continue;}
+    cx.globalAlpha=p.life;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,3,0,Math.PI*2);cx.fill();
+  }
+  cx.globalAlpha=1;
+  if(sparks.length>0)requestAnimationFrame(drawCelebration);
+}
+
+function end(win,rsn){
+  if(!run)return;
+  run=false;cancelAnimationFrame(raf);clearInterval(tmr);itms=[];ov.style.display="flex";
+  if(win){
+    sfx("win");spawnFireworks();drawCelebration();
+    vch.push(CODES[vch.length]);sel=vch.length-1;drawV();
+    document.getElementById("ot").innerHTML="YAAAAY! <span>5% WON</span>";
+    if(vch.length>=3){document.getElementById("od").innerText="Max 3 Vouchers unlocked! Tap ☰ top-right to select & open VELTRAX store.";sb.innerText="MAX VOUCHERS REACHED";sb.disabled=true;}
+    else{document.getElementById("od").innerText="Golden Voucher saved in ☰ menu! Open menu to claim or play again.";sb.innerText="PLAY AGAIN ("+(3-vch.length)+" LEFT)";}
+  }else{
+    sfx("lose");document.getElementById("ot").innerHTML=`<span>${rsn||"YOU LOSE!"}</span>`;
+    document.getElementById("od").innerText="Catch 15 white hoodies in 15 seconds & dodge the red bombs!";sb.innerText="GAME AGAIN";
+  }
+}
+
+function loop(){
+  if(!run)return;
+  cx.clearRect(0,0,cv.width,cv.height);
+  cx.strokeStyle="rgba(245,197,24,.1)";cx.lineWidth=2;cx.beginPath();cx.arc(cv.width/2,cv.height/2,95,0,Math.PI*2);cx.stroke();
+  cx.fillStyle="rgba(245,197,24,.09)";cx.font="900 34px Arial";cx.textAlign="center";cx.fillText("VELTRAX",cv.width/2,cv.height/2+10);
+  // Compact Mobile Bucket
+  cx.fillStyle="#141106";cx.strokeStyle="#f5c518";cx.lineWidth=2;
+  cx.beginPath();cx.moveTo(bkt.x,bkt.y);cx.lineTo(bkt.x+bkt.w,bkt.y);cx.lineTo(bkt.x+bkt.w-8,bkt.y+bkt.h);cx.lineTo(bkt.x+8,bkt.y+bkt.h);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle="#f5c518";cx.font="900 9px Arial";cx.fillText("VELTRAX",bkt.x+bkt.w/2,bkt.y+21);
+  // Balanced Spawn (51% Hoodies, 49% Bombs - just slightly more hoodies than bombs)
+  if(Math.random()<0.15)itms.push({x:20+Math.random()*(cv.width-40),y:-18,s:6.2+Math.random()*2.5,t:Math.random()<0.49?"b":"h"});
+  for(let i=itms.length-1;i>=0;i--){
+    let o=itms[i];o.y+=o.s;
+    if(o.t==="h")drawH(o.x,o.y);else drawB(o.x,o.y);
+    if(o.y+11>=bkt.y&&o.y-10<=bkt.y+24&&o.x+12>=bkt.x&&o.x-12<=bkt.x+bkt.w){
+      if(o.t==="h"){sc++;document.getElementById("sc").innerText=sc;sfx("catch");itms.splice(i,1);if(sc>=15){end(true);return;}}
+      else{end(false,"YOU LOSE!");return;}
+    }else if(o.y>cv.height+25)itms.splice(i,1);
+  }
+  raf=requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
